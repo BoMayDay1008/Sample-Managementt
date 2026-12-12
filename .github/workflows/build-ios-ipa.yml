@@ -30,49 +30,69 @@ jobs:
 
       - name: Install CocoaPods dependencies
         working-directory: ios
-        run: pod install
+        run: |
+          set -eo pipefail
+          pod install
 
       - name: Build unsigned Release .app with xcodebuild
-        working-directory: ios
         run: |
-          WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" | head -n 1)
-          if [ -z "$WORKSPACE" ]; then
-            echo "Error: No .xcworkspace found in ios/"
+          set -eo pipefail
+          WORKSPACE=$(find ios -maxdepth 1 -name "*.xcworkspace" | head -n 1)
+          PROJECT=$(find ios -maxdepth 1 -name "*.xcodeproj" | head -n 1)
+
+          if [ -z "$WORKSPACE" ] || [ -z "$PROJECT" ]; then
+            echo "Error: Missing .xcworkspace or .xcodeproj in ios/"
+            ls -la ios/
             exit 1
           fi
-          SCHEME=$(xcodebuild -workspace "$WORKSPACE" -list | awk '/Schemes:/{flag=1;next} flag && NF{print; exit}' | xargs)
-          if [ -z "$SCHEME" ]; then
-            SCHEME="SampleManager"
-          fi
-          echo "Building workspace=$WORKSPACE scheme=$SCHEME"
 
+          echo "=== Schemes in $PROJECT ==="
+          xcodebuild -project "$PROJECT" -list
+
+          SCHEME=$(xcodebuild -project "$PROJECT" -list | awk '/Schemes:/{flag=1;next} flag && NF{print; exit}' | xargs)
+          if [ -z "$SCHEME" ]; then
+            SCHEME=$(basename "$PROJECT" .xcodeproj)
+          fi
+
+          echo "Building workspace=$WORKSPACE scheme=$SCHEME"
           xcodebuild \
             -workspace "$WORKSPACE" \
             -scheme "$SCHEME" \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
+            -derivedDataPath ios/build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
 
       - name: Package Payload into SampleManager.ipa
-        working-directory: ios
         run: |
-          rm -rf Payload SampleManager.ipa
-          mkdir -p Payload
-          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
-          if [ -z "$APP_PATH" ]; then
-            echo "Error: Built .app bundle not found"
+          set -eo pipefail
+          PRODUCTS_DIR="ios/build/Build/Products/Release-iphoneos"
+          echo "=== Listing $PRODUCTS_DIR ==="
+          if [ ! -d "$PRODUCTS_DIR" ]; then
+            echo "Error: $PRODUCTS_DIR does not exist. Contents of ios/build/Build/Products:"
+            ls -la ios/build/Build/Products || true
             exit 1
           fi
+          ls -la "$PRODUCTS_DIR"
+
+          APP_PATH=$(find "$PRODUCTS_DIR" -maxdepth 1 -name "*.app" -type d | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "Error: Built .app bundle not found in $PRODUCTS_DIR"
+            exit 1
+          fi
+
+          rm -rf Payload ios/SampleManager.ipa
+          mkdir -p Payload
           echo "Packaging $APP_PATH into Payload/"
           cp -R "$APP_PATH" Payload/
           ls -la Payload/
-          zip -r SampleManager.ipa Payload
-          ls -lh SampleManager.ipa
+          zip -r ios/SampleManager.ipa Payload
+          rm -rf Payload
+          ls -lh ios/SampleManager.ipa
 
       - name: Upload SampleManager.ipa Artifact
         uses: actions/upload-artifact@v4
