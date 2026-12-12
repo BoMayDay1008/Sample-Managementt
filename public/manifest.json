@@ -1,0 +1,31 @@
+{
+  "name": "Quản lý Vật mẫu",
+  "short_name": "Vật mẫu IQC",
+  "description": "Ứng dụng quản lý vật mẫu chuẩn IQC, sơ đồ 4 khay kệ, quét QR và nhập/xuất Excel offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A58CA",
+  "theme_color": "#0A58CA",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

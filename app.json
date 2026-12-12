@@ -1,0 +1,70 @@
+{
+  "expo": {
+    "name": "SampleManager",
+    "slug": "sample-manager",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "samplemanager",
+    "icon": "./assets/images/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.samplemanager.ios",
+      "supportsTablet": true,
+      "buildNumber": "1",
+      "infoPlist": {
+        "CFBundleDisplayName": "Quản lý Vật mẫu",
+        "NSCameraUsageDescription": "Ứng dụng Quản lý Vật mẫu cần quyền truy cập camera để quét mã QR và mã vạch trên vật mẫu và kệ lưu trữ.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.samplemanager.ios",
+      "adaptiveIcon": {
+        "backgroundColor": "#0A58CA",
+        "foregroundImage": "./assets/images/adaptive-icon.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "lang": "vi",
+      "name": "Quản lý Vật mẫu",
+      "shortName": "Vật mẫu IQC",
+      "description": "Ứng dụng quản lý vật mẫu chuẩn IQC, sơ đồ 4 khay kệ, quét QR và nhập/xuất Excel offline.",
+      "themeColor": "#0A58CA",
+      "backgroundColor": "#0A58CA"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0A58CA"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Ứng dụng Quản lý Vật mẫu cần quyền truy cập camera để quét mã QR và mã vạch trên vật mẫu và kệ lưu trữ."
+        }
+      ],
+      "expo-audio",
+      "expo-sharing",
+      "@react-native-community/datetimepicker",
+      "expo-font",
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
